@@ -1,0 +1,2 @@
+S-001P-001 ¿Debe habilitarse el acceso admin/admin fuera de desarrollo? [Confirmado: no; el mock es solo para pruebas y debe desactivarse al integrar la autenticación real.]
+S-001P-002 ¿Qué contrato debe exponer el endpoint de autenticación de Spring Boot? [Confirmado: POST /api/auth/login recibe dni y password y devuelve role, employeeId y token; el endpoint todavía no está implementado en el backend.]

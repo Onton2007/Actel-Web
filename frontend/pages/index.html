@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#8c0b1c" />
+    <meta name="description" content="Acceso al sistema de onboarding ActelGrup." />
+    <link rel="icon" href="../ico/favicon.ico" />
+    <link rel="stylesheet" href="../css/general.css" />
+    <title>Acceso — ActelGrup</title>
+  </head>
+  <body class="login-page">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="ActelGrup, inicio">
+        <img src="../ico/favicon-192x192.png" alt="" width="42" height="42" />
+        <span><strong>ActelGrup</strong><small>Onboarding</small></span>
+      </a>
+    </header>
+    <main class="login-main">
+      <section class="login-card" aria-labelledby="login-title">
+        <span class="eyebrow">Acceso seguro</span>
+        <h1 id="login-title">Inicia sesión</h1>
+        <p>Introduce tus credenciales para continuar con tu onboarding.</p>
+        <form id="login-form" class="form-card" novalidate>
+          <label for="dni">DNI</label>
+          <input id="dni" name="dni" type="text" autocomplete="username"
+            autocapitalize="off" spellcheck="false" required aria-describedby="login-message" />
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+            required aria-describedby="login-message" />
+          <p id="login-message" class="form-message" role="alert" aria-live="polite" hidden></p>
+          <button class="primary-button login-submit" type="submit">
+            <span class="button-label">Entrar</span>
+            <span class="spinner" aria-hidden="true" hidden></span>
+          </button>
+        </form>
+        <p class="security-note">Acceso temporal de prueba: DNI <strong>admin</strong> y contraseña <strong>admin</strong>. No es una autenticación segura ni debe habilitarse en producción.</p>
+      </section>
+    </main>
+    <script type="module" src="../js/login.js"></script>
+  </body>
+</html>
