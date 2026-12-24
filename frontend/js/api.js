@@ -1,4 +1,5 @@
-import { getApiBase } from "./config.js";
+import { getApiBase, isDemoEnabled } from "./config.js";
+import { clearSession, getSession } from "./session.js";
 
 const REQUEST_TIMEOUT_MS = 10000;
 
@@ -16,13 +17,15 @@ export async function request(
     () => controller.abort(),
     REQUEST_TIMEOUT_MS,
   );
-  const role = sessionStorage.getItem("actelRole") || "employee";
+  const session = getSession();
   const headers = { Accept: "application/json" };
 
-  if (method !== "GET" && includeDemoRole) {
-    headers["X-Actel-Role"] = role;
+  // La cabecera de rol solo existe en el modo demo de desarrollo. En
+  // producción la identidad y el rol se deducen del token en el servidor.
+  if (method !== "GET" && includeDemoRole && isDemoEnabled()) {
+    headers["X-Actel-Role"] = session.role || "employee";
   }
-  const token = includeToken ? sessionStorage.getItem("actelToken") : null;
+  const token = includeToken ? session.token : "";
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
@@ -36,12 +39,18 @@ export async function request(
     });
   } catch (error) {
     if (error.name === "AbortError") {
-      throw new Error("La API tardó demasiado en responder (10 segundos).");
+      const timeoutError = new Error(
+        "La API tardó demasiado en responder (10 segundos).",
+      );
+      timeoutError.status = 0;
+      throw timeoutError;
     }
-    throw new Error(
-      `No se pudo conectar con ${getApiBase()}. Comprueba que Spring Boot está iniciado.`,
+    const connectionError = new Error(
+      `No se pudo conectar con ${getApiBase()}. Comprueba que el servidor API está iniciado.`,
       { cause: error },
     );
+    connectionError.status = 0;
+    throw connectionError;
   } finally {
     window.clearTimeout(timeoutId);
   }
@@ -61,9 +70,23 @@ export async function request(
       payload && typeof payload === "object"
         ? payload.message || payload.detail
         : null;
-    throw new Error(
+    const requestError = new Error(
       `Error HTTP ${response.status}: ${message || response.statusText}`,
     );
+    requestError.status = response.status;
+
+    // Un 401 invalida la sesión local y devuelve al login. Un 403 se muestra
+    // como error de permisos sin borrar la sesión.
+    if (response.status === 401) {
+      const hadSession = Boolean(session.role);
+      clearSession();
+      const isLoginPage = /\/index\.html$/.test(window.location.pathname)
+        || window.location.pathname.endsWith("/");
+      if (hadSession && !isLoginPage) {
+        window.location.replace(new URL("index.html", window.location.href));
+      }
+    }
+    throw requestError;
   }
   return payload;
 }

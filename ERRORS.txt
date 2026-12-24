@@ -1,0 +1,3 @@
+Configurar las dimensiones; no se adaptaban al tamaño del monitor.
+Añade un botón de guardado de cambios para las configuraciones en el panel principal.
+El modo demo solo debe poder activarse en el panel de configuraciones.

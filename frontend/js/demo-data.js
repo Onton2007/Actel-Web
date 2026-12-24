@@ -1,8 +1,8 @@
 export const demoData = {
   employees: [
-    { id: "emp-1", name: "Laura Martín", department: "Administración", mentor: "Marta Soler" },
-    { id: "emp-2", name: "Marc Vidal", department: "Logística", mentor: "Marta Soler" },
-    { id: "emp-3", name: "Núria Costa", department: "Operaciones", mentor: "Pau Roca" },
+    { id: "emp-1", name: "Laura Martín", department: "Administración", mentor: "Marta Soler", mentorId: "mentor-marta" },
+    { id: "emp-2", name: "Marc Vidal", department: "Logística", mentor: "Marta Soler", mentorId: "mentor-marta" },
+    { id: "emp-3", name: "Núria Costa", department: "Operaciones", mentor: "Pau Roca", mentorId: "mentor-pau" },
   ],
   tasks: [
     { id: "task-1", employeeId: "emp-1", group: "Primeros pasos", name: "Completar los datos personales", description: "Revisa y completa tu información de contacto.", status: "verified", dueDate: "2026-12-22" },
@@ -24,7 +24,7 @@ export const demoData = {
   ],
   viewConfig: {
     welcomeText: "Un buen comienzo se construye paso a paso.",
-    theme: "red",
+    theme: "green",
     showWarnings: true,
   },
 };

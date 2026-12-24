@@ -10,6 +10,7 @@
     <title>Actividades — ActelGrup</title>
   </head>
   <body data-view="activities">
+    <a class="skip-link" href="#app-content">Saltar al contenido principal</a>
     <header class="site-header">
       <a class="brand" href="dashboard.html" aria-label="ActelGrup, panel">
         <img src="../ico/favicon-192x192.png" alt="" width="42" height="42" />
@@ -21,13 +22,16 @@
         <a data-view-link="schedule" href="schedule.html">Calendario</a>
         <a data-view-link="configuration" href="configuration.html">Configuración</a>
       </nav>
-      <div class="role-control">
-        <label for="role-select">Rol de demostración</label>
-        <select id="role-select">
-          <option value="employee">Empleado</option>
-          <option value="mentor">Mentor</option>
-          <option value="admin">Administrador</option>
-        </select>
+      <div class="header-actions">
+        <div class="role-control" hidden>
+          <label for="role-select">Rol de demostración</label>
+          <select id="role-select">
+            <option value="employee">Empleado</option>
+            <option value="mentor">Mentor</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <button class="logout-button" type="button" data-action="logout">Cerrar sesión</button>
       </div>
     </header>
     <main class="main-container">

@@ -1,13 +1,13 @@
 import { request } from "./api.js";
-import { API_PATHS, ROLES } from "./config.js";
+import { API_PATHS, ROLES, isDemoEnabled } from "./config.js";
 
-// Acceso temporal solo para desarrollo. Cambia a false al habilitar el login en Spring Boot.
-const USE_MOCK_AUTH = true;
 const MOCK_DNI = "admin";
 const MOCK_PASSWORD = "admin";
 
 export async function authenticate({ dni, password }) {
-  if (USE_MOCK_AUTH) {
+  // El acceso simulado solo existe en desarrollo y cuando el modo demo está
+  // activado. En producción siempre se valida contra la API real.
+  if (isDemoEnabled()) {
     await new Promise((resolve) => window.setTimeout(resolve, 250));
     if (
       dni.trim().toLowerCase() !== MOCK_DNI ||
@@ -16,11 +16,9 @@ export async function authenticate({ dni, password }) {
       throw new Error("DNI o contraseña incorrectos.");
     }
 
-    return { role: "admin", employeeId: "emp-1" };
+    return { role: "admin", employeeId: "emp-1", token: "" };
   }
 
-  // Al conectar Spring Boot, deja USE_MOCK_AUTH en false. Este POST envía
-  // DNI y contraseña a POST /api/auth/login sin la cabecera de rol de demostración.
   const payload = await request(API_PATHS.auth, {
     method: "POST",
     body: { dni: dni.trim(), password },
@@ -33,9 +31,29 @@ export async function authenticate({ dni, password }) {
     throw new Error("La API devolvió un rol no válido.");
   }
 
+  const employeeId = String(payload?.employeeId || "").trim();
+  if (!employeeId) {
+    throw new Error("La API no devolvió un empleado válido.");
+  }
+
+  const token = payload?.token || payload?.accessToken || "";
+  if (!token) {
+    throw new Error("La API no devolvió un token de sesión.");
+  }
+
+  // El mentor necesita un identificador para filtrar sus empleados asignados
+  // (mentorId en /employees). Si la API no lo envía, se usa el identificador
+  // de la sesión como alternativa; si tampoco coincide, no verá equipo.
+  const rawMentorId = payload?.mentorId ?? payload?.mentor?.id ?? payload?.mentor ?? "";
+  let mentorId = typeof rawMentorId === "string" || typeof rawMentorId === "number"
+    ? String(rawMentorId).trim()
+    : "";
+  if (role === "mentor" && !mentorId) mentorId = employeeId;
+
   return {
     role,
-    employeeId: payload.employeeId || "emp-1",
-    token: payload.token || payload.accessToken || "",
+    employeeId,
+    token,
+    mentorId: role === "mentor" ? mentorId : "",
   };
 }
